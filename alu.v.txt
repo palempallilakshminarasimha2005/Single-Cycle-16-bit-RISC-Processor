@@ -1,0 +1,103 @@
+//==============================================================
+// 5. alu.v
+//==============================================================
+
+module alu(
+
+    input [15:0] operand_x,
+    input [15:0] operand_y,
+
+    input [3:0] alu_op,
+
+    output reg [15:0] alu_result,
+
+    output reg carry_flag,
+    output reg zero_flag,
+    output reg parity_flag
+);
+
+reg [16:0] temp;
+
+always @(*) begin
+
+    alu_result = 0;
+
+    carry_flag = 0;
+
+    case(alu_op)
+
+        // ADD
+        4'b0000: begin
+
+            temp = operand_x + operand_y;
+
+            alu_result = temp[15:0];
+
+            carry_flag = temp[16];
+
+        end
+
+        // SUB
+        4'b0001: begin
+
+            temp = operand_x - operand_y;
+
+            alu_result = temp[15:0];
+
+            carry_flag = temp[16];
+
+        end
+
+        // MUL
+        4'b0010:
+            alu_result = operand_x * operand_y;
+
+        // DEC
+        4'b0011:
+            alu_result = operand_x - 1;
+
+        // INC
+        4'b0100:
+            alu_result = operand_x + 1;
+
+        // AND
+        4'b0101:
+            alu_result = operand_x & operand_y;
+
+        // OR
+        4'b0110:
+            alu_result = operand_x | operand_y;
+
+        // NOT
+        4'b1000:
+            alu_result = ~operand_x;
+
+        // XOR
+        4'b1001:
+            alu_result = operand_x ^ operand_y;
+
+        // SHL
+        4'b1010:
+            alu_result = operand_x << 1;
+
+        // SHR
+        4'b1111:
+            alu_result = operand_x >> 1;
+
+        default:
+            alu_result = 0;
+
+    endcase
+
+    // ZERO FLAG
+    if(alu_result == 0)
+        zero_flag = 1;
+    else
+        zero_flag = 0;
+
+    // PARITY FLAG
+    parity_flag = ~^alu_result;
+
+end
+
+endmodule

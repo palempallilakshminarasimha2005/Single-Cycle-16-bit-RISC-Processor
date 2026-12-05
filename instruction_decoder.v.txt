@@ -1,0 +1,45 @@
+//==============================================================
+// 3. instruction_decoder.v
+//==============================================================
+
+module instruction_decoder(
+
+    input clk,
+    input rst,
+
+    input ir_en,
+
+    input [23:0] instruction_in,
+
+    output [3:0] opcode_out,
+
+    output [3:0] rz_out,
+    output [3:0] rx_out,
+    output [3:0] ry_out,
+
+    output [15:0] immediate_out
+);
+
+reg [23:0] instruction_reg;
+
+always @(posedge clk) begin
+
+    if(rst)
+        instruction_reg <= 0;
+
+    else if(ir_en)
+        instruction_reg <= instruction_in;
+
+end
+
+assign opcode_out    = instruction_reg[23:20];
+
+assign rz_out        = instruction_reg[19:16];
+
+assign rx_out        = instruction_reg[15:12];
+
+assign ry_out        = instruction_reg[11:8];
+
+assign immediate_out = instruction_reg[15:0];
+
+endmodule

@@ -1,0 +1,81 @@
+
+//==============================================================
+// 10. tb_risc_processor.v
+//==============================================================
+
+module tb_risc_processor;
+
+reg clk;
+reg rst;
+
+wire halt_out;
+
+risc_processor uut(
+
+    .clk(clk),
+    .rst(rst),
+
+    .halt_out(halt_out)
+);
+
+// CLOCK
+initial begin
+
+    clk = 0;
+
+    forever #5 clk = ~clk;
+
+end
+
+// RESET
+initial begin
+
+    rst = 1;
+
+    #20;
+
+    rst = 0;
+
+end
+
+// MONITOR
+initial begin
+
+    $monitor(
+
+    "TIME=%0t PC=%d OPCODE=%b R1=%d R2=%d R3=%d R4=%d HALT=%b",
+
+    $time,
+
+    uut.pc_inst.pc_out,
+
+    uut.id_inst.opcode_out,
+
+    uut.rf_inst.registers[1],
+
+    uut.rf_inst.registers[2],
+
+    uut.rf_inst.registers[3],
+
+    uut.rf_inst.registers[4],
+
+    halt_out
+
+    );
+
+end
+
+// STOP
+initial begin
+
+    wait(halt_out == 1);
+
+    #20;
+
+    $display("PROCESSOR HALTED");
+
+    $stop;
+
+end
+
+endmodule

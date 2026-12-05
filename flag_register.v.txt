@@ -1,0 +1,43 @@
+//==============================================================
+// 6. flag_register.v
+//==============================================================
+
+module flag_register(
+
+    input clk,
+    input rst,
+
+    input flag_en,
+
+    input carry_in,
+    input zero_in,
+    input parity_in,
+
+    output reg carry,
+    output reg zero,
+    output reg parity
+);
+
+always @(posedge clk) begin
+
+    if(rst) begin
+
+        carry  <= 0;
+        zero   <= 0;
+        parity <= 0;
+
+    end
+
+    else if(flag_en) begin
+
+        carry  <= carry_in;
+
+        zero   <= zero_in;
+
+        parity <= parity_in;
+
+    end
+
+end
+
+endmodule

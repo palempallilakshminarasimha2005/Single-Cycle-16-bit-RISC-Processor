@@ -1,0 +1,205 @@
+//==============================================================
+// 9. risc_processor.v
+// TOP MODULE
+//==============================================================
+
+module risc_processor(
+
+    input clk,
+    input rst,
+
+    output halt_out
+);
+
+// CONTROL SIGNALS
+wire pc_en;
+wire ir_en;
+
+wire reg_write_en;
+
+wire mem_read_en;
+wire mem_write_en;
+
+wire flag_en;
+
+wire halt;
+
+// PC
+wire [15:0] pc_out;
+
+// INSTRUCTION
+wire [23:0] instruction;
+
+// DECODER
+wire [3:0] opcode;
+
+wire [3:0] rz;
+wire [3:0] rx;
+wire [3:0] ry;
+
+wire [15:0] immediate;
+
+// REGISTER FILE
+wire [15:0] rx_data;
+wire [15:0] ry_data;
+
+// ALU
+wire [15:0] alu_result;
+
+wire carry_flag;
+wire zero_flag;
+wire parity_flag;
+
+// FLAG REGISTER
+wire carry;
+wire zero;
+wire parity;
+
+// DATA MEMORY
+wire [15:0] mem_data;
+
+// WRITEBACK
+wire [15:0] write_back_data;
+
+// PROGRAM COUNTER
+program_counter pc_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .pc_en(pc_en),
+
+    .jmp_en(1'b0),
+
+    .jump_address(16'd0),
+
+    .pc_out(pc_out)
+);
+
+// INSTRUCTION MEMORY
+instruction_memory im_inst(
+
+    .read_address(pc_out),
+
+    .instruction_out(instruction)
+);
+
+// DECODER
+instruction_decoder id_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .ir_en(ir_en),
+
+    .instruction_in(instruction),
+
+    .opcode_out(opcode),
+
+    .rz_out(rz),
+    .rx_out(rx),
+    .ry_out(ry),
+
+    .immediate_out(immediate)
+);
+
+// REGISTER FILE
+register_file rf_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .reg_write_en(reg_write_en),
+
+    .rx_addr(rx),
+    .ry_addr(ry),
+
+    .rz_addr(rz),
+
+    .write_data(write_back_data),
+
+    .rx_data(rx_data),
+    .ry_data(ry_data)
+);
+
+// ALU
+alu alu_inst(
+
+    .operand_x(rx_data),
+    .operand_y(ry_data),
+
+    .alu_op(opcode),
+
+    .alu_result(alu_result),
+
+    .carry_flag(carry_flag),
+    .zero_flag(zero_flag),
+    .parity_flag(parity_flag)
+);
+
+// FLAG REGISTER
+flag_register flag_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .flag_en(flag_en),
+
+    .carry_in(carry_flag),
+    .zero_in(zero_flag),
+    .parity_in(parity_flag),
+
+    .carry(carry),
+    .zero(zero),
+    .parity(parity)
+);
+
+// DATA MEMORY
+data_memory dm_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .mem_read_en(mem_read_en),
+    .mem_write_en(mem_write_en),
+
+    .address(immediate),
+
+    .write_data(ry_data),
+
+    .read_data(mem_data)
+);
+
+// WRITEBACK MUX
+assign write_back_data =
+
+       (opcode == 4'b0111) ? immediate :
+
+       (opcode == 4'b1101) ? mem_data :
+
+       alu_result;
+
+// CONTROL UNIT
+control_unit_fsm cu_inst(
+
+    .clk(clk),
+    .rst(rst),
+
+    .opcode(opcode),
+
+    .pc_en(pc_en),
+    .ir_en(ir_en),
+
+    .reg_write_en(reg_write_en),
+
+    .mem_read_en(mem_read_en),
+    .mem_write_en(mem_write_en),
+
+    .flag_en(flag_en),
+
+    .halt(halt)
+);
+
+assign halt_out = halt;
+
+endmodule

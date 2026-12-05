@@ -1,0 +1,45 @@
+//==============================================================
+// 4. register_file.v
+//==============================================================
+
+module register_file(
+
+    input clk,
+    input rst,
+
+    input reg_write_en,
+
+    input [3:0] rx_addr,
+    input [3:0] ry_addr,
+
+    input [3:0] rz_addr,
+
+    input [15:0] write_data,
+
+    output [15:0] rx_data,
+    output [15:0] ry_data
+);
+
+reg [15:0] registers [0:15];
+
+integer i;
+
+always @(posedge clk) begin
+
+    if(rst) begin
+
+        for(i=0;i<16;i=i+1)
+            registers[i] <= 0;
+
+    end
+
+    else if(reg_write_en)
+        registers[rz_addr] <= write_data;
+
+end
+
+assign rx_data = registers[rx_addr];
+
+assign ry_data = registers[ry_addr];
+
+endmodule

@@ -1,0 +1,149 @@
+//==============================================================
+// 8. control_unit_fsm.v
+//==============================================================
+
+module control_unit_fsm(
+
+    input clk,
+    input rst,
+
+    input [3:0] opcode,
+
+    output reg pc_en,
+    output reg ir_en,
+
+    output reg reg_write_en,
+
+    output reg mem_read_en,
+    output reg mem_write_en,
+
+    output reg flag_en,
+
+    output reg halt
+);
+
+parameter S0_IDLE      = 4'd0;
+parameter S1_FETCH     = 4'd1;
+parameter S2_DECODE    = 4'd2;
+parameter S3_EXECUTE   = 4'd3;
+parameter S4_MEMORY    = 4'd4;
+parameter S5_WRITEBACK = 4'd5;
+parameter S6_HALT      = 4'd6;
+
+reg [3:0] current_state;
+reg [3:0] next_state;
+
+always @(posedge clk or posedge rst) begin
+
+    if(rst)
+        current_state <= S0_IDLE;
+
+    else
+        current_state <= next_state;
+
+end
+
+always @(*) begin
+
+    case(current_state)
+
+        S0_IDLE:
+            next_state = S1_FETCH;
+
+        S1_FETCH:
+            next_state = S2_DECODE;
+
+        S2_DECODE: begin
+
+            case(opcode)
+
+                4'b1101,
+                4'b1110:
+                    next_state = S4_MEMORY;
+
+                4'b1100:
+                    next_state = S6_HALT;
+
+                default:
+                    next_state = S3_EXECUTE;
+
+            endcase
+
+        end
+
+        S3_EXECUTE:
+            next_state = S5_WRITEBACK;
+
+        S4_MEMORY:
+            next_state = S5_WRITEBACK;
+
+        S5_WRITEBACK:
+            next_state = S1_FETCH;
+
+        S6_HALT:
+            next_state = S6_HALT;
+
+        default:
+            next_state = S0_IDLE;
+
+    endcase
+
+end
+
+always @(*) begin
+
+    pc_en = 0;
+    ir_en = 0;
+
+    reg_write_en = 0;
+
+    mem_read_en = 0;
+    mem_write_en = 0;
+
+    flag_en = 0;
+
+    halt = 0;
+
+    case(current_state)
+
+        // FETCH
+        S1_FETCH: begin
+
+            pc_en = 1;
+
+            ir_en = 1;
+
+        end
+
+        // EXECUTE
+        S3_EXECUTE:
+            flag_en = 1;
+
+        // MEMORY
+        S4_MEMORY: begin
+
+            if(opcode == 4'b1101)
+                mem_read_en = 1;
+
+            else if(opcode == 4'b1110)
+                mem_write_en = 1;
+
+        end
+
+        // WRITEBACK
+        S5_WRITEBACK: begin
+
+            if(opcode != 4'b1110)
+                reg_write_en = 1;
+
+        end
+
+        // HALT
+        S6_HALT:
+            halt = 1;
+
+    endcase
+
+end
+
+endmodule

@@ -1,0 +1,32 @@
+//==============================================================
+// 1. program_counter.v
+//==============================================================
+
+module program_counter #(parameter WIDTH = 16)
+
+(
+    input clk,
+    input rst,
+
+    input pc_en,
+    input jmp_en,
+
+    input [WIDTH-1:0] jump_address,
+
+    output reg [WIDTH-1:0] pc_out
+);
+
+always @(posedge clk) begin
+
+    if(rst)
+        pc_out <= 0;
+
+    else if(jmp_en)
+        pc_out <= jump_address;
+
+    else if(pc_en)
+        pc_out <= pc_out + 1;
+
+end
+
+endmodule
