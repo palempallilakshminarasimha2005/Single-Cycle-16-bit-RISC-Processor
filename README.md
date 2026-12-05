@@ -422,7 +422,7 @@ Create a new Xilinx ISE project, add all files in `src/`, set `risc_top` as the 
 
 ## Author
 
-**Your Name** | [GitHub](https://github.com/your-username) | your.email@example.com
+**Palempalli Lakshmi Narasimha** | [GitHub]([https://github.com/your-username](https://github.com/palempallilakshminarasimha2005)) | palempallilakshminarasimha@gmail.com
 
 ## License
 
