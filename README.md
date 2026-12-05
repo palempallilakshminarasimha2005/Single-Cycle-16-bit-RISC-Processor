@@ -426,4 +426,4 @@ Create a new Xilinx ISE project, add all files in `src/`, set `risc_top` as the 
 
 ## License
 
-Add your license here (for example MIT).
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
