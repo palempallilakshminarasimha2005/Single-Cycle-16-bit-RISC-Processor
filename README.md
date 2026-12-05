@@ -50,6 +50,7 @@ Design entry and synthesis: **Xilinx ISE 10.1** | Simulation: **ModelSim 10.2**
 
 ## 2. Architecture Overview
 
+
 ### Block diagram
 
 ```
